@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "respawn-stack",
+	"version": "${version}",
+	"name": "Respawn Stack",
+	"description": "Store previous respawn points.",
+	"authors": [
+		"White1Hun"
+	],
+	"license": "MIT",
+	"icon": "assets/respawn-stack/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"respawnstack.RespawnStack"
+		],
+		"client": [
+			"respawnstack.RespawnStackClient"
+		]
+	},
+	"mixins": [
+		"respawn-stack.mixins.json",
+		{
+			"config": "respawn-stack.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.17.2",
+		"minecraft": ">=1.21 <1.21.5",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}
