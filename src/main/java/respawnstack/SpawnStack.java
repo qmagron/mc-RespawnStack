@@ -1,28 +1,57 @@
 package respawnstack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Stack;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import com.mojang.serialization.Codec;
 
-public class SpawnStack extends Stack<SpawnPoint> {
-  public SpawnStack() {
-    super();
+import net.minecraft.datafixer.DataFixTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.PersistentState;
+import net.minecraft.world.PersistentStateType;
+
+public class SpawnStack extends PersistentState {
+  public static final Codec<SpawnStack> CODEC = Codec.list(ServerPlayerEntity.Respawn.CODEC).xmap(
+    list -> new SpawnStack(list),
+    SpawnStack::toList
+  );
+
+  public static final PersistentStateType<SpawnStack> STATE_TYPE = new PersistentStateType<SpawnStack>(
+    RespawnStack.MOD_ID,
+    () -> new SpawnStack(),
+    CODEC,
+    DataFixTypes.PLAYER);
+
+  private final Stack<ServerPlayerEntity.Respawn> inner = new Stack<>();
+
+  public SpawnStack() {}
+
+  private SpawnStack(List<ServerPlayerEntity.Respawn> list) {
+    for (ServerPlayerEntity.Respawn respawn: list) {
+      this.inner.push(respawn);
+    }
   }
 
-  public SpawnStack(NbtList nbtList) {
-    nbtList.forEach(nbt -> {
-      this.push(new SpawnPoint((NbtCompound) nbt));
-    });
-  }
+  private List<ServerPlayerEntity.Respawn> toList() {
+    List<ServerPlayerEntity.Respawn> list = new ArrayList<>();
 
-  public NbtList toNbt() {
-    NbtList nbtList = new NbtList();
-
-    while (!this.empty()) {
-      nbtList.add(this.pop().toNbt());
+    for (ServerPlayerEntity.Respawn respawn: this.inner) {
+      list.add(respawn);
     }
 
-    return nbtList;
+    return list;
+  }
+
+  public ServerPlayerEntity.Respawn push(ServerPlayerEntity.Respawn item) {
+    return this.inner.push(item);
+  }
+
+  public ServerPlayerEntity.Respawn pop() {
+    return this.inner.pop();
+  }
+
+  public boolean empty() {
+    return this.inner.empty();
   }
 }
